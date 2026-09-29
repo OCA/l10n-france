@@ -9,7 +9,7 @@
 import {AlertDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
 import {PaymentInterface} from "@point_of_sale/app/utils/payment/payment_interface";
 import {_t} from "@web/core/l10n/translation";
-import {register_payment_method} from "@point_of_sale/app/services/pos_store";
+import {registry} from "@web/core/registry";
 
 export class PaymentCaisseAPIP extends PaymentInterface {
     setup() {
@@ -30,8 +30,8 @@ export class PaymentCaisseAPIP extends PaymentInterface {
         if (response.payment_status === "success") {
             pay_line.card_type = response.card_type;
             pay_line.transaction_id = response.transaction_id;
-            if ("ticket" in response) {
-                pay_line.setReceiptInfo(response.ticket);
+            if (response.ticket) {
+                pay_line.setCashierReceipt(response.ticket);
             }
             return true;
         }
@@ -41,26 +41,23 @@ export class PaymentCaisseAPIP extends PaymentInterface {
     _handle_caisse_ap_ip_unexpected_response(pay_line) {
         // The response cannot be understood
         // We let the cashier handle it manually (force or cancel)
-        pay_line.setPaymentStatus("force_done");
+        this._show_error(_t("The terminal response is unclear. Check the terminal receipt before completing the payment manually."));
         return Promise.reject();
     }
 
-    async sendPaymentRequest(uuid) {
+    async sendPaymentRequest(pay_line) {
         await super.sendPaymentRequest(...arguments);
-        const order = this.pos.getOrder();
-        const pay_line = order.getSelectedPaymentline();
         // Define the timout used in the POS and in the back-end (in ms)
         const timeout = 180000;
         const data = {
             amount: pay_line.amount,
-            currency_id: this.pos.currency.id,
+            currency_id: pay_line.currency.id,
             payment_method_id: this.payment_method_id.id,
-            payment_id: uuid,
+            payment_id: pay_line.uuid,
             timeout: timeout,
         };
         pay_line.setPaymentStatus("waitingCard");
-        return this.pos.data
-            .silentCall("pos.payment.method", "fr_caisse_ap_ip_send_payment", [data])
+        return this.callPaymentMethod("fr_caisse_ap_ip_send_payment", [data])
             .then((response) => {
                 if (response instanceof Object && "payment_status" in response) {
                     // The response is a valid object
@@ -68,7 +65,10 @@ export class PaymentCaisseAPIP extends PaymentInterface {
                 }
                 return this._handle_caisse_ap_ip_unexpected_response(pay_line);
             })
-            .catch(() => {
+            .catch((error) => {
+                if (error === undefined) {
+                    return Promise.reject();
+                }
                 // It should be a request timeout
                 const error_msg = _t(
                     "No answer from the payment terminal in the given time."
@@ -90,4 +90,4 @@ export class PaymentCaisseAPIP extends PaymentInterface {
     }
 }
 
-register_payment_method("fr-caisse_ap_ip", PaymentCaisseAPIP);
+registry.category("pos_payment_providers").add("fr-caisse_ap_ip", PaymentCaisseAPIP);

@@ -9,21 +9,21 @@
         <field name="model">pos.payment.method</field>
         <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form" />
         <field name="arch" type="xml">
-            <field name="use_payment_terminal" position="after">
+            <field name="payment_provider" position="after">
                 <field
                     name="fr_caisse_ap_ip_address"
-                    invisible="use_payment_terminal != 'fr-caisse_ap_ip'"
-                    required="use_payment_terminal == 'fr-caisse_ap_ip'"
+                    invisible="payment_provider != 'fr-caisse_ap_ip'"
+                    required="payment_provider == 'fr-caisse_ap_ip'"
                 />
                 <field
                     name="fr_caisse_ap_ip_port"
-                    invisible="use_payment_terminal != 'fr-caisse_ap_ip'"
-                    required="use_payment_terminal == 'fr-caisse_ap_ip'"
+                    invisible="payment_provider != 'fr-caisse_ap_ip'"
+                    required="payment_provider == 'fr-caisse_ap_ip'"
                 />
                 <field
                     name="fr_caisse_ap_ip_mode"
-                    invisible="use_payment_terminal != 'fr-caisse_ap_ip'"
-                    required="use_payment_terminal == 'fr-caisse_ap_ip'"
+                    invisible="payment_provider != 'fr-caisse_ap_ip'"
+                    required="payment_provider == 'fr-caisse_ap_ip'"
                 />
             </field>
         </field>

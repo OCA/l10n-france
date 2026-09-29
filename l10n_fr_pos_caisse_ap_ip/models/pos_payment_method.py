@@ -21,8 +21,8 @@ BUFFER_SIZE = 1024
 class PosPaymentMethod(models.Model):
     _inherit = "pos.payment.method"
 
-    def _get_payment_terminal_selection(self):
-        res = super()._get_payment_terminal_selection()
+    def _get_terminal_provider_selection(self):
+        res = super()._get_terminal_provider_selection()
         res.append(("fr-caisse_ap_ip", self.env._("Caisse AP over IP (France only)")))
         return res
 
@@ -41,11 +41,11 @@ class PosPaymentMethod(models.Model):
     )
 
     @api.constrains(
-        "use_payment_terminal", "fr_caisse_ap_ip_address", "fr_caisse_ap_ip_port"
+        "payment_provider", "fr_caisse_ap_ip_address", "fr_caisse_ap_ip_port"
     )
     def _check_fr_caisse_ap_ip(self):
         for method in self:
-            if method.use_payment_terminal == "fr-caisse_ap_ip":
+            if method.payment_provider == "fr-caisse_ap_ip":
                 if not method.fr_caisse_ap_ip_address:
                     raise ValidationError(
                         self.env._(
@@ -182,6 +182,8 @@ class PosPaymentMethod(models.Model):
         payment_method_id = data["payment_method_id"]
         payment_method = self.browse(payment_method_id)
         msg_dict = payment_method._fr_caisse_ap_ip_prepare_message(data)
+        if isinstance(msg_dict, dict) and "payment_status" in msg_dict:
+            return msg_dict
         msg_str = self._fr_caisse_ap_ip_prepare_msg(msg_dict)
         msg_bytes = msg_str.encode("ascii")
         timeout_ms = data["timeout"]
