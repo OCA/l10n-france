@@ -15,4 +15,3 @@ def lcr_set_unece(env):
             )
             if lcr_unece:
                 lcr.write({"unece_id": lcr_unece.id})
-    return
