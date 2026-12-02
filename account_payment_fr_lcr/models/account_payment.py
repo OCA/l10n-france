@@ -32,9 +32,9 @@ class AccountPayment(models.Model):
         rib = self.partner_bank_id._fr_iban2rib()
 
         nom_tire = order._prepare_lcr_field("Nom tiré", self.partner_id.name, 24)
-        if self.partner_bank_id.bank_id:
+        if self.partner_bank_id.bank_name:
             nom_banque = order._prepare_lcr_field(
-                "Nom banque", self.partner_bank_id.bank_id.name, 24
+                "Nom banque", self.partner_bank_id.bank_name, 24
             )
         else:
             nom_banque = " " * 24

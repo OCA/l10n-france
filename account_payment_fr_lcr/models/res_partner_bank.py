@@ -11,36 +11,36 @@ class ResPartnerBank(models.Model):
 
     def _fr_iban_validate(self):
         self.ensure_one()
-        if self.acc_type != "iban":
+        if self.account_type != "iban":
             raise UserError(
                 self.env._(
                     "Bills of exchange can only use IBAN bank accounts. "
-                    "Bank account '%(acc_number)s' of partner '%(partner)s' "
+                    "Bank account '%(account_number)s' of partner '%(partner)s' "
                     "is not an IBAN.",
-                    acc_number=self.acc_number,
+                    account_number=self.account_number,
                     partner=self.partner_id.display_name,
                 )
             )
-        if not self.sanitized_acc_number.startswith("FR"):
+        if not self.sanitized_account_number.startswith("FR"):
             raise UserError(
                 self.env._(
                     "Bills of exchange can only use French bank accounts. "
-                    "The IBAN '%(acc_number)s' of partner '%(partner)s' "
+                    "The IBAN '%(account_number)s' of partner '%(partner)s' "
                     "is not a French IBAN.",
-                    acc_number=self.acc_number,
+                    account_number=self.account_number,
                     partner=self.partner_id.display_name,
                 )
             )
-        assert len(self.sanitized_acc_number) == 27, (
+        assert len(self.sanitized_account_number) == 27, (
             "French IBANs must have 27 caracters"
         )
 
     def _fr_iban2rib(self):
         self._fr_iban_validate()
-        acc_number = self.sanitized_acc_number
+        account_number = self.sanitized_account_number
         return {
-            "bank": acc_number[4:9],  # code banque
-            "branch": acc_number[9:14],  # code guichet
-            "account": acc_number[14:25],  # numéro de compte
-            "key": acc_number[25:27],  # clé RIB
+            "bank": account_number[4:9],  # code banque
+            "branch": account_number[9:14],  # code guichet
+            "account": account_number[14:25],  # numéro de compte
+            "key": account_number[25:27],  # clé RIB
         }

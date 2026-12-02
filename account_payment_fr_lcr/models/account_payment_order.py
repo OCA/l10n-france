@@ -198,7 +198,7 @@ class AccountPaymentOrder(models.Model):
         )
         domiciliation_bancaire_cedant = self._prepare_lcr_field(
             "Domiciliation bancaire du cédant",
-            self.company_partner_bank_id.bank_id.name,
+            self.company_partner_bank_id.bank_name,
             24,
         )
         code_entree = LCR_COLLECTION_OPTION[self.fr_lcr_collection_option]

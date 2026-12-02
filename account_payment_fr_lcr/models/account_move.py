@@ -35,8 +35,8 @@ class AccountMove(models.Model):
     fr_lcr_attachment_name = fields.Char(
         related="fr_lcr_attachment_id.name", string="Bill of Exchange Filename"
     )
-    fr_lcr_attachment_datas = fields.Binary(
-        related="fr_lcr_attachment_id.datas", string="Bill of Exchange File"
+    fr_lcr_attachment_raw = fields.Binary(
+        related="fr_lcr_attachment_id.raw", string="Bill of Exchange File"
     )
     fr_lcr_partner_bank_id = fields.Many2one(
         "res.partner.bank",
@@ -64,9 +64,9 @@ class AccountMove(models.Model):
             ):
                 for partner_bank in move.partner_id.commercial_partner_id.bank_ids:
                     if (
-                        partner_bank.acc_type == "iban"
-                        and partner_bank.sanitized_acc_number
-                        and partner_bank.sanitized_acc_number.startswith("FR")
+                        partner_bank.account_type == "iban"
+                        and partner_bank.sanitized_account_number
+                        and partner_bank.sanitized_account_number.startswith("FR")
                         and (
                             not partner_bank.company_id
                             or partner_bank.company_id == move.company_id
@@ -115,9 +115,7 @@ class AccountMove(models.Model):
         action = {
             "name": self.fr_lcr_attachment_id.name,
             "type": "ir.actions.act_url",
-            "url": f"web/content/?model={self._name}&id={self.id}&"
-            f"filename_field=fr_lcr_attachment_name&field=fr_lcr_attachment_datas&"
-            f"download=true&filename={self.fr_lcr_attachment_id.name}",
+            "url": f"web/content/{self.fr_lcr_attachment_id.id}?download=true",
             "target": "new",
             # target: "new" and NOT "self", otherwise you get the following bug:
             # after this action, all UserError won't show a pop-up to the user
@@ -214,7 +212,7 @@ class AccountMove(models.Model):
                 "y": 94,
             },
             "bank_name": {
-                "value": self.fr_lcr_partner_bank_id.bank_id.name,
+                "value": self.fr_lcr_partner_bank_id.bank_name,
                 "x": 410,
                 "y": 90,
             },

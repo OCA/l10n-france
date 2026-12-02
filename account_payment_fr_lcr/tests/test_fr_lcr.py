@@ -2,7 +2,6 @@
 # @author: Alexis de Lattre <alexis.delattre@akretion.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-import base64
 from datetime import timedelta
 
 from odoo import Command, fields
@@ -10,6 +9,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
 
 
 @tagged("post_install", "-at_install")
@@ -17,7 +17,7 @@ class TestFrLcr(AccountTestInvoicingCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+        cls.env = cls.env["base"].with_context(**DISABLED_MAIL_CREATE_CONTEXT).env
         cls.order_obj = cls.env["account.payment.order"]
         cls.eur_currency = cls.env.ref("base.EUR")
         cls.today = fields.Date.today()
@@ -57,26 +57,26 @@ class TestFrLcr(AccountTestInvoicingCommon):
         )
         cls.partner1_bank1 = cls.env["res.partner.bank"].create(
             {
-                "acc_number": "73925873265832",  # Not an IBAN
+                "account_number": "73925873265832",  # Not an IBAN
                 "partner_id": cls.partner1.id,
             }
         )
         cls.partner1_bank2 = cls.env["res.partner.bank"].create(
             {
-                "acc_number": "DK11 1234 5678 4444 99",
+                "account_number": "DK11 1234 5678 4444 99",
                 "partner_id": cls.partner1.id,
             }
         )
 
         cls.partner1_bank3 = cls.env["res.partner.bank"].create(
             {
-                "acc_number": "FR89 1111 9999 8888 5555 9999 987",
+                "account_number": "FR89 1111 9999 8888 5555 9999 987",
                 "partner_id": cls.partner1.id,
             }
         )
         cls.partner1_bank4 = cls.env["res.partner.bank"].create(
             {
-                "acc_number": "FR31 5353 4646 1212 7474 2323 678",
+                "account_number": "FR31 5353 4646 1212 7474 2323 678",
                 "partner_id": cls.partner1.id,
             }
         )
@@ -89,28 +89,23 @@ class TestFrLcr(AccountTestInvoicingCommon):
         )
         cls.partner2_bank1 = cls.env["res.partner.bank"].create(
             {
-                "acc_number": "FR04 1212 2626 3636 4646 4747 676",
+                "account_number": "FR04 1212 2626 3636 4646 4747 676",
                 "partner_id": cls.partner2.id,
             }
         )
         cls.partner2_bank2 = cls.env["res.partner.bank"].create(
             {
-                "acc_number": "FR89 5454 7777 3434 6363 7654 987",
+                "account_number": "FR89 5454 7777 3434 6363 7654 987",
                 "partner_id": cls.partner2.id,
-            }
-        )
-        cls.bank = cls.env["res.bank"].create(
-            {
-                "name": "Banque Populaire Méditerranée",
-                "bic": "CCBPFRPPMAR",
             }
         )
         cls.company_bank = cls.env["res.partner.bank"].create(
             {
                 "company_id": cls.company.id,
                 "partner_id": cls.company.partner_id.id,
-                "bank_id": cls.bank.id,
-                "acc_number": "FR10 1212 2323 3434 4545 4747 676",
+                "bank_name": "Banque Populaire Méditerranée",
+                "bank_bic": "CCBPFRPPMAR",
+                "account_number": "FR10 1212 2323 3434 4545 4747 676",
             }
         )
         cls.bank_journal = cls.env["account.journal"].create(
@@ -121,7 +116,6 @@ class TestFrLcr(AccountTestInvoicingCommon):
                 "code": "BNKLC",
                 "payment_sequence": False,
                 "bank_account_id": cls.company_bank.id,
-                "bank_id": cls.company_bank.bank_id.id,
             }
         )
         cls.payment_method_line = cls.env["account.payment.method.line"].create(
@@ -257,7 +251,7 @@ class TestFrLcr(AccountTestInvoicingCommon):
         attachment = payment_order.payment_file_id
         self.assertTrue(attachment)
         self.assertEqual(attachment.name[-4:], ".txt")
-        cfonb_bytes = base64.b64decode(attachment.datas)
+        cfonb_bytes = attachment.raw.content
         cfonb_str = cfonb_bytes.decode("ascii")
         cfonb_lines = cfonb_str.split("\r\n")
         self.assertEqual(len(cfonb_lines), 4)
@@ -338,9 +332,9 @@ class TestFrLcr(AccountTestInvoicingCommon):
         self.assertEqual(rib["branch"], "99988")
         self.assertEqual(rib["account"], "88555599999")
         self.assertEqual(rib["key"], "87")
-        self.assertEqual(self.partner1_bank1.acc_type, "bank")
+        self.assertEqual(self.partner1_bank1.account_type, "bank")
         with self.assertRaises(UserError):
             self.partner1_bank1._fr_iban2rib()
-        self.assertEqual(self.partner1_bank2.acc_type, "iban")
+        self.assertEqual(self.partner1_bank2.account_type, "iban")
         with self.assertRaises(UserError):
             self.partner1_bank2._fr_iban2rib()

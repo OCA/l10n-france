@@ -6,7 +6,7 @@
 {
     "name": "French Letter of Change",
     "summary": "Create French LCR CFONB files",
-    "version": "19.0.1.1.0",
+    "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "author": "Akretion,Odoo Community Association (OCA)",
     "maintainers": ["alexis-via"],
@@ -20,6 +20,5 @@
         "views/account_payment_order.xml",
         "views/account_move.xml",
     ],
-    "post_init_hook": "lcr_set_unece",
     "installable": True,
 }
