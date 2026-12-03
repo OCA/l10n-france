@@ -1,9 +1,10 @@
 [project]
 name = "odoo-addons-oca-l10n-france"
-version = "20.0.20261203.0"
+version = "20.0.20261203.1"
 dependencies = [
     "odoo-addon-account_payment_fr_lcr==20.0.*",
     "odoo-addon-l10n_fr_department==20.0.*",
+    "odoo-addon-l10n_fr_department_oversea==20.0.*",
     "odoo-addon-l10n_fr_siret==20.0.*",
     "odoo-addon-l10n_fr_state==20.0.*",
 ]
