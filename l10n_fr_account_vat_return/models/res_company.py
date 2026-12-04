@@ -883,7 +883,14 @@ class ResCompany(models.Model):
         partner_dict = {
             "france": False,
             "france_vendor_vat_on_payment": False,
-            "intracom_b2b": self.env.ref("intrastat_base.forgeflow"),
+            "intracom_b2b": self.env["res.partner"].create(
+                {
+                    "name": "Test Intracom B2B",
+                    "is_company": True,
+                    "country_id": self.env.ref("base.es").id,
+                    "vat": "ESB66676008",
+                }
+            ),
             #  "intracom_b2c": False,
             "extracom": False,
             "france_exo": False,
