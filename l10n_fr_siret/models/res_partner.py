@@ -17,13 +17,19 @@ class Partner(models.Model):
         compute="_compute_same_siren_partner_ids",
         string="Partners with same SIREN",
     )
-    # Those 2 fields are declared in l10n_fr_account
+    # Those 2 fields are declared in l10n_fr_account as non-stored computed field
+    # but are missing string= and search=
     l10n_fr_siren = fields.Char(
         string="SIREN",
-        search="_search_l10n_fr_siren",
+        search=lambda self, operator, value: self._search_fr_additional_identifiers(
+            "FR_SIREN", operator, value
+        ),
     )
     l10n_fr_siret = fields.Char(
         string="SIRET",
+        search=lambda self, operator, value: self._search_fr_additional_identifiers(
+            "FR_SIRET", operator, value
+        ),
     )
 
     # -------------------------------------------------
@@ -63,19 +69,46 @@ class Partner(models.Model):
             partner.same_siren_partner_ids = [Command.set(same_siren_partner_ids)]
 
     @api.model
-    def _search_l10n_fr_siren(self, operator, value):
-        if operator not in ("=", "ilike"):
+    def _search_fr_additional_identifiers(self, identifier, operator, value):
+        if identifier not in ("FR_SIREN", "FR_SIRET"):
             return NotImplemented
-        sql_operator = "=" if operator == "=" else "LIKE"
+        # SIREN and SIRET only contain digits, so ilike and like are the same
+        odoo2sql_operators = {
+            "=": "=",
+            "!=": "!=",
+            "in": "IN",
+            "not in": "NOT IN",
+            "like": "LIKE",
+            "not like": "NOT LIKE",
+            "ilike": "LIKE",
+            "not ilike": "NOT LIKE",
+            "=like": "LIKE",
+            "not =like": "NOT LIKE",
+            "=ilike": "LIKE",
+            "not =ilike": "NOT LIKE",
+        }
+        if operator not in odoo2sql_operators:
+            return NotImplemented
 
-        query = SQL(
-            f"""
-                SELECT id
-                FROM res_partner
-                WHERE additional_identifiers->>'FR_SIREN' {sql_operator} %s
-            """,
-            value,
+        sql_prefix = (
+            f"SELECT id FROM res_partner WHERE additional_identifiers->>'{identifier}'"
         )
+        # remove spaces
+        if operator in ("in", "not in"):
+            value = tuple(
+                ["".join([x for x in val if not x.isspace()]) for val in value if val]
+            )
+        elif value:
+            value = "".join([x for x in value if not x.isspace()])
+        if value:
+            if operator in ("like", "not like", "ilike", "not ilike"):
+                value = f"%{value}%"
+            query = SQL(f"{sql_prefix} {odoo2sql_operators[operator]} %s", value)
+        else:
+            if operator == "!=" or operator.startswith("not "):
+                query = SQL(f"{sql_prefix} IS NOT NULL")
+            else:
+                query = SQL(f"{sql_prefix} IS NULL")
         return [("id", "in", query)]
 
     # -------------------------------------------------
