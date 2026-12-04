@@ -4,7 +4,7 @@
 
 {
     "name": "Invoice Import for France",
-    "version": "18.0.1.3.0",
+    "version": "20.0.1.0.0",
     "category": "Localisation",
     "license": "AGPL-3",
     "summary": "France-specific module to import invoices",
@@ -14,6 +14,7 @@
     "depends": [
         "account_invoice_import",
         "l10n_fr_siret",
+        "l10n_fr_account",
     ],
     "auto_install": True,
     "installable": True,

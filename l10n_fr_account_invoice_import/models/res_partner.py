@@ -11,5 +11,5 @@ class ResPartner(models.Model):
     @api.model
     def _invoice_import_partner_update_keys(self):
         keys = super()._invoice_import_partner_update_keys()
-        keys += ["siren", "siret", "nic"]
+        keys += ["l10n_fr_siren", "l10n_fr_siret"]
         return keys

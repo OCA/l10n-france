@@ -21,13 +21,13 @@ Invoice Import for France
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fl10n--france-lightgray.png?logo=github
-    :target: https://github.com/OCA/l10n-france/tree/18.0/l10n_fr_account_invoice_import
+    :target: https://github.com/OCA/l10n-france/tree/20.0/l10n_fr_account_invoice_import
     :alt: OCA/l10n-france
 .. |badge4| image:: https://img.shields.io/badge/weblate-Translate%20me-F47D42.png
-    :target: https://translation.odoo-community.org/projects/l10n-france-18-0/l10n-france-18-0-l10n_fr_account_invoice_import
+    :target: https://translation.odoo-community.org/projects/l10n-france-20-0/l10n-france-20-0-l10n_fr_account_invoice_import
     :alt: Translate me on Weblate
 .. |badge5| image:: https://img.shields.io/badge/runboat-Try%20me-875A7B.png
-    :target: https://runboat.odoo-community.org/builds?repo=OCA/l10n-france&target_branch=18.0
+    :target: https://runboat.odoo-community.org/builds?repo=OCA/l10n-france&target_branch=20.0
     :alt: Try me on Runboat
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
@@ -36,15 +36,15 @@ This small module adds support several France-specific features of the
 OCA module **account_invoice_import** of the `edi OCA
 project <https://github.com/OCA/edi>`__:
 
-- partner matching based on SIREN,
-- support SIREN and SIRET in the wizard that allows to create or update
-  a partner when no partner has been matched during the import of the
-  invoice,
-- matching of incoterms upon invoice import using EXT-FR-FE-185 and
-  EXT-FR-FE-186,
-- if the OCA module **l10n_fr_account_oca** is installed, it will
-  automatically set the fiscal position configured for VAT on payment
-  french suppliers when BT-8 has the value for VAT on payment.
+-  partner matching based on SIREN,
+-  support SIREN and SIRET in the wizard that allows to create or update
+   a partner when no partner has been matched during the import of the
+   invoice,
+-  matching of incoterms upon invoice import using EXT-FR-FE-185 and
+   EXT-FR-FE-186,
+-  if the OCA module **l10n_fr_account_oca** is installed, it will
+   automatically set the fiscal position configured for VAT on payment
+   french suppliers when BT-8 has the value for VAT on payment.
 
 **Table of contents**
 
@@ -57,7 +57,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/OCA/l10n-france/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/l10n-france/issues/new?body=module:%20l10n_fr_account_invoice_import%0Aversion:%2018.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/OCA/l10n-france/issues/new?body=module:%20l10n_fr_account_invoice_import%0Aversion:%2020.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -72,7 +72,7 @@ Authors
 Contributors
 ------------
 
-- Alexis de Lattre <alexis.delattre@akretion.com>
+-  Alexis de Lattre <alexis.delattre@akretion.com>
 
 Maintainers
 -----------
@@ -95,6 +95,6 @@ Current `maintainer <https://odoo-community.org/page/maintainer-role>`__:
 
 |maintainer-alexis-via| 
 
-This module is part of the `OCA/l10n-france <https://github.com/OCA/l10n-france/tree/18.0/l10n_fr_account_invoice_import>`_ project on GitHub.
+This module is part of the `OCA/l10n-france <https://github.com/OCA/l10n-france/tree/20.0/l10n_fr_account_invoice_import>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.

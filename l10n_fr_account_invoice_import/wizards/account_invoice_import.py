@@ -66,7 +66,7 @@ class AccountInvoiceImport(models.TransientModel):
             vat_from_siren = f"FR{to_tva(siren)}"
             partner = self.env["res.partner"].search(
                 base_domain
-                + ["|", ("siren", "=", siren), ("vat", "=", vat_from_siren)],
+                + ["|", ("l10n_fr_siren", "=", siren), ("vat", "=", vat_from_siren)],
                 limit=1,
                 order=import_config["partner_match_order"],
             )
@@ -92,11 +92,11 @@ class AccountInvoiceImport(models.TransientModel):
             and siren_is_valid(partner_dict["legal_identifier"])
         ):
             siren = partner_dict["legal_identifier"]
-            vals["import_partner_data"]["siren"] = siren
+            vals["import_partner_data"]["l10n_fr_siren"] = siren
             if partner_dict.get("identifiers", {}).get("0009"):
                 siret = partner_dict["identifiers"]["0009"]
                 if siret_is_valid(siret):
-                    vals["import_partner_data"]["nic"] = siret[9:]
+                    vals["import_partner_data"]["l10n_fr_siret"] = siret
         return res
 
     def _check_import_company(self, parsed_inv, import_config):
