@@ -161,7 +161,7 @@ class IntrastatProductDeclaration(models.Model):
             self._account_config_warning(msg)
 
         my_company_vat = self.company_id.partner_id.vat.replace(" ", "")
-        company_siren = self.company_id._get_siren(raise_if_none=True)
+        company_nic = self.company_id._get_nic(raise_if_none=True)
         my_company_currency = self.company_id.currency_id.name
         assert self.company_id.currency_id.name == "EUR"
         level2letter = {
@@ -178,7 +178,7 @@ class IntrastatProductDeclaration(models.Model):
 
         data = {
             "my_company_vat": my_company_vat,
-            "my_company_identifier": my_company_vat + company_siren,
+            "my_company_identifier": my_company_vat + company_nic,
             "my_company_name": self.company_id.name,
             "my_company_currency": my_company_currency,
             "accreditation": self.company_id.fr_intrastat_accreditation,
