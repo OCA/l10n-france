@@ -16,11 +16,6 @@ class AccountChartTemplate(models.AbstractModel):
         return {
             "name": "OCA",
             "code_digits": 6,
-            "property_account_receivable_id": "fr_pcg_recv",
-            "property_account_payable_id": "fr_pcg_pay",
-            "property_account_expense_categ_id": "pcg_607",
-            "property_account_income_categ_id": "pcg_7071",
-            "property_account_downpayment_categ_id": "pcg_4191",
         }
 
     @template("fr_oca", "res.company")
@@ -43,6 +38,11 @@ class AccountChartTemplate(models.AbstractModel):
                 "l10n_fr_rounding_difference_profit_account_id": "pcg_7589",
                 "account_sale_tax_id": "tva_sale_200",
                 "account_purchase_tax_id": "tva_purchase_200",
+                "receivable_account_id": "fr_pcg_recv",
+                "payable_account_id": "fr_pcg_pay",
+                "expense_account_id": "pcg_607",
+                "income_account_id": "pcg_7071",
+                "downpayment_account_id": "pcg_4191",
             },
         }
 
