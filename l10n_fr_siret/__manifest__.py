@@ -7,7 +7,7 @@
     "name": "Improved SIRET/SIREN support",
     "summary": "Check validity between SIREN, SIRET and TVA on partners and detect"
     "duplicate based on SIREN.",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "French Localization",
     "author": "Numérigraphe,Akretion,Odoo Community Association (OCA)",
     "maintainers": ["alexis-via"],
