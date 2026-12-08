@@ -16,7 +16,7 @@ CFONB_WIDTH = 120
 class AccountStatementImport(models.TransientModel):
     _inherit = "account.statement.import"
 
-    _excluded_accounts = []
+    _excluded_accounts = ()
 
     @api.model
     def _get_allow_cfonb_complementary_types(self):
@@ -109,7 +109,7 @@ class AccountStatementImport(models.TransientModel):
             date_cfonb_str = line[34:40]
             date_dt = False
             if date_cfonb_str != "      ":
-                date_dt = datetime.strptime(date_cfonb_str, "%d%m%y")
+                date_dt = datetime.strptime(date_cfonb_str, "%d%m%y")  # noqa: DTZ007
             if account_number in self._excluded_accounts:
                 continue
 

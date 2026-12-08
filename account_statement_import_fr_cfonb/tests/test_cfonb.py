@@ -2,24 +2,25 @@
 # @author: Alexis de Lattre <alexis.delattre@akretion.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-import base64
-
 from odoo.tests.common import TransactionCase
 from odoo.tools import file_open
+from odoo.tools.binary import BinaryBytes
+
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
 
 
 class TestAccountStatementImportFrCfonb(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+        cls.env = cls.env["base"].with_context(**DISABLED_MAIL_CREATE_CONTEXT).env
         cls.eur_cur = cls.env.ref("base.EUR")
         cls.eur_cur.write({"active": True})
         cls.wiz_model = cls.env["account.statement.import"]
         cls.st_model = cls.env["account.bank.statement"]
         partner_bank = cls.env["res.partner.bank"].create(
             {
-                "acc_number": "01234567890",
+                "account_number": "01234567890",
                 "partner_id": cls.env.ref("base.main_partner").id,
                 "company_id": cls.env.ref("base.main_company").id,
             }
@@ -40,7 +41,7 @@ class TestAccountStatementImportFrCfonb(TransactionCase):
             cfonb_bin = cfonb_file.read()
             wizard = self.wiz_model.create(
                 {
-                    "statement_file": base64.b64encode(cfonb_bin),
+                    "statement_file": BinaryBytes(cfonb_bin, filename=filename),
                     "statement_filename": filename,
                 }
             )
