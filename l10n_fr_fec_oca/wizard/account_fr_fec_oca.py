@@ -285,13 +285,8 @@ class AccountFrFecOca(models.TransientModel):
                 ),
             ]
         )
-        aa_name = self.env["account.account"]._field_to_sql(
-            "account_move_line__account_id",
-            "name",
-        )
-        aa_code = self.env["account.account"]._field_to_sql(
-            "account_move_line__account_id", "code", query
-        )
+        account = query.table.account_id
+        query.groupby = SQL("%s, %s", account.id, account.account_type)
         sql_query = query.select(
             SQL(
                 """
@@ -323,27 +318,18 @@ class AccountFrFecOca(models.TransientModel):
                 %(formatted_date_from)s AS ValidDate,
                 '' AS Montantdevise,
                 '' AS Idevise,
-                MIN(account_move_line__account_id.id) AS CompteID
+                MIN(%(account_id)s) AS CompteID
             """,
                 formatted_date_year=self.date_from.year,
                 formatted_date_from=fields.Date.to_string(self.date_from).replace(
                     "-", ""
                 ),
-                aa_code=aa_code,
-                aa_name=aa_name,
+                aa_code=account.code,
+                aa_name=account.name,
+                account_id=account.id,
             )
         )
-        self.env.cr.execute(
-            SQL(
-                """
-                %s
-                GROUP BY
-                    account_move_line__account_id.id,
-                    account_move_line__account_id.account_type
-            """,
-                sql_query,
-            )
-        )
+        self.env.cr.execute(sql_query)
 
         for row in self.env.cr.fetchall():
             listrow = list(row)
@@ -400,15 +386,12 @@ class AccountFrFecOca(models.TransientModel):
                 ),
             ]
         )
-        query.left_join(
-            "account_move_line", "partner_id", "res_partner", "id", "partner_id"
-        )
-        aa_name = self.env["account.account"]._field_to_sql(
-            "account_move_line__account_id",
-            "name",
-        )
-        aa_code = self.env["account.account"]._field_to_sql(
-            "account_move_line__account_id", "code", query
+        # The joins keep the aliases account_move_line__account_id and
+        # account_move_line__partner_id used by the hook _get_aux_fields()
+        account = query.table.account_id
+        partner = query.table.partner_id
+        query.groupby = SQL(
+            "%s, %s, %s, %s", account.id, account.account_type, partner.ref, partner.id
         )
         sql_query = query.select(
             SQL(
@@ -440,30 +423,19 @@ class AccountFrFecOca(models.TransientModel):
                 %(formatted_date_from)s AS ValidDate,
                 '' AS Montantdevise,
                 '' AS Idevise,
-                MIN(account_move_line__account_id.id) AS CompteID
+                MIN(%(account_id)s) AS CompteID
             """,
                 formatted_date_year=self.date_from.year,
                 formatted_date_from=fields.Date.to_string(self.date_from).replace(
                     "-", ""
                 ),
-                aa_code=aa_code,
-                aa_name=aa_name,
+                aa_code=account.code,
+                aa_name=account.name,
+                account_id=account.id,
                 aux_fields=self._get_aux_fields(),
             )
         )
-        self.env.cr.execute(
-            SQL(
-                """
-                %s
-                GROUP BY
-                    account_move_line__account_id.id,
-                    account_move_line__account_id.account_type,
-                    account_move_line__partner_id.ref,
-                    account_move_line__partner_id.id
-            """,
-                sql_query,
-            )
-        )
+        self.env.cr.execute(sql_query)
 
         for row in self.env.cr.fetchall():
             listrow = list(row)
@@ -473,10 +445,9 @@ class AccountFrFecOca(models.TransientModel):
         return rows_to_write
 
     def _get_rows_fec_lines(self):
-        query_limit = int(
-            self.env["ir.config_parameter"]
-            .sudo()
-            .get_param("l10n_fr_fec.batch_size", 500000)
+        query_limit = (
+            self.env["ir.config_parameter"].sudo().get_int("l10n_fr_fec.batch_size")
+            or 500000
         )
         query = self.env["account.move.line"]._search(
             domain=self._get_base_domain()
@@ -487,19 +458,7 @@ class AccountFrFecOca(models.TransientModel):
             limit=query_limit + 1,
             order="date, move_name, id",
         )
-        account_alias = query.join(
-            "account_move_line", "account_id", "account_account", "id", "account_id"
-        )
-        aa_name = self.env["account.account"]._field_to_sql(
-            account_alias,
-            "name",
-        )
-        aa_code = self.env["account.account"]._field_to_sql(
-            account_alias, "code", query
-        )
-        aj_name = self.env["account.journal"]._field_to_sql(
-            "account_move_line__journal_id", "name"
-        )
+        account = query.table.account_id
         columns = SQL(
             """
                 REGEXP_REPLACE(
@@ -600,47 +559,14 @@ class AccountFrFecOca(models.TransientModel):
                     ELSE %(currency_alias)s.name
                     END AS Idevise
             """,
-            currency_alias=SQL.identifier(
-                query.left_join(
-                    "account_move_line",
-                    "currency_id",
-                    "res_currency",
-                    "id",
-                    "currency_id",
-                )
-            ),
-            full_alias=SQL.identifier(
-                query.left_join(
-                    "account_move_line",
-                    "full_reconcile_id",
-                    "account_full_reconcile",
-                    "id",
-                    "full_reconcile_id",
-                )
-            ),
-            journal_alias=SQL.identifier(
-                query.left_join(
-                    "account_move_line",
-                    "journal_id",
-                    "account_journal",
-                    "id",
-                    "journal_id",
-                )
-            ),
-            move_alias=SQL.identifier(
-                query.left_join(
-                    "account_move_line", "move_id", "account_move", "id", "move_id"
-                )
-            ),
-            partner_alias=SQL.identifier(
-                query.left_join(
-                    "account_move_line", "partner_id", "res_partner", "id", "partner_id"
-                )
-            ),
-            account_alias=SQL.identifier(account_alias),
-            aj_name=aj_name,
-            aa_code=aa_code,
-            aa_name=aa_name,
+            currency_alias=query.table.currency_id.id._table,
+            full_alias=query.table.full_reconcile_id.id._table,
+            journal_alias=query.table.journal_id.id._table,
+            move_alias=query.table.move_id.id._table,
+            partner_alias=query.table.partner_id.id._table,
+            aj_name=query.table.journal_id.name,
+            aa_code=account.code,
+            aa_name=account.name,
             aux_fields=self._get_aux_fields(),
         )
         rows_to_write = []

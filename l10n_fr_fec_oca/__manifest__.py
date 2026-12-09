@@ -6,7 +6,7 @@
 {
     "name": "France - FEC",
     "category": "Accounting",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "license": "LGPL-3",
     "summary": "Fichier d'Échange Informatisé (FEC) for France",
     "author": "Akretion,Odoo Community Association (OCA)",
@@ -17,8 +17,7 @@
         "python": ["unidecode"],
     },
     "data": [
-        "security/ir.model.access.csv",
-        "security/ir_rule.xml",
+        "security/ir.access.csv",
         "wizard/account_fr_fec_oca_view.xml",
     ],
     "installable": True,
