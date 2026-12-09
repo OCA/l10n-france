@@ -660,7 +660,6 @@ class AccountFrFecOca(models.TransientModel):
             return "\t"
         return delimiter
 
-    # flake8: noqa: C901
     def generate_fec_content(self):
         # We choose to implement the flat file instead of the XML file for 2 reasons :
         # 1) the XSD file impose to have the label on the account.move,

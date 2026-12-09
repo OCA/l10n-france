@@ -81,7 +81,7 @@ class TestFECExportOCA(TestFECExport):
         result = fec_export.generate_fec()
         self.assertEqual(
             result["file_content"].decode(),
-            "JournalCode|JournalLib|EcritureNum|EcritureDate|CompteNum|CompteLib|CompAuxNum|CompAuxLib|PieceRef|PieceDate|EcritureLib|Debit|Credit|EcritureLet|DateLet|ValidDate|Montantdevise|Idevise\r\n"  # noqa: E501
+            "JournalCode|JournalLib|EcritureNum|EcritureDate|CompteNum|CompteLib|CompAuxNum|CompAuxLib|PieceRef|PieceDate|EcritureLib|Debit|Credit|EcritureLet|DateLet|ValidDate|Montantdevise|Idevise\r\n"
             "OUV|Balance initiale|OUVERTURE/2020|20200101|999998|Accumulated Retained Earnings|||-|20200101|/|0,00| 000000000003000,00|||20200101||\r\n"  # noqa: E501
             f"OUV|Balance initiale|OUVERTURE/2020|20200101|121000|Account Receivable|{self.partner_a.ref}|partner_a|-|20200101|/| 000000000003000,00|0,00|||20200101||\r\n"  # noqa: E501
             "INV|Sales|INV/2020/00001|20200101|400000|Product Sales|||-|20200101|test line|0,00| 000000000001000,00|||20200101|-000000000001000,00|USD\r\n"  # noqa: E501
