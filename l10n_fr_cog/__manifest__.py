@@ -5,7 +5,7 @@
 {
     "name": "Code Officiel Géographique",
     "summary": "Add Code Officiel Géographique (COG) on countries",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "French Localization",
     "author": "Akretion,Odoo Community Association (OCA)",
     "maintainers": ["alexis-via"],
@@ -16,6 +16,5 @@
         "data/res_country.xml",
         "views/res_country.xml",
     ],
-    "post_init_hook": "set_fr_cog",
     "installable": True,
 }
