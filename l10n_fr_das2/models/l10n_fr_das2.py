@@ -2,9 +2,7 @@
 # @author: Alexis de Lattre <alexis.delattre@akretion.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-import base64
 import logging
-from datetime import datetime
 
 from markupsafe import Markup
 from pyfrdas2 import (
@@ -18,6 +16,7 @@ from stdnum.fr.siret import is_valid
 from odoo import Command, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
+from odoo.tools.binary import BinaryBytes
 from odoo.tools.misc import format_amount, format_date
 
 try:
@@ -28,7 +27,7 @@ except (OSError, ImportError):
 LOGLEVELS = {
     "debug": logging.DEBUG,
     "info": logging.INFO,
-    "warn": logging.WARN,
+    "warn": logging.WARNING,
     "error": logging.ERROR,
 }
 
@@ -153,13 +152,11 @@ class L10nFrDas2(models.Model):
         "email and phone number of this partner will be used in the file.",
     )
     attachment_id = fields.Many2one("ir.attachment", readonly=True)
-    attachment_datas = fields.Binary(
-        related="attachment_id.datas", string="Declaration File"
+    attachment_raw = fields.Binary(
+        related="attachment_id.raw", string="Declaration File"
     )
     attachment_name = fields.Char(related="attachment_id.name", string="Filename")
-    unencrypted_attachment_id = fields.Many2one(
-        "ir.attachment", string="Unencrypted Attachment", readonly=True
-    )
+    unencrypted_attachment_id = fields.Many2one("ir.attachment", readonly=True)
     # The only drawback of the warning_msg solution is that I didn't find a way
     # to put a link to partners inside it
     warning_msg = fields.Html(readonly=True)
@@ -204,7 +201,7 @@ class L10nFrDas2(models.Model):
 
     @api.model
     def _default_year(self):
-        last_year = datetime.today().year - 1
+        last_year = fields.Datetime.now().year - 1
         return last_year
 
     @api.depends("year")
@@ -242,7 +239,6 @@ class L10nFrDas2(models.Model):
                 }
             )
         self.write(vals)
-        return
 
     def back2draft(self):
         self.ensure_one()
@@ -252,7 +248,6 @@ class L10nFrDas2(models.Model):
         if self.unencrypted_attachment_id:
             self.unencrypted_attachment_id.unlink()
         self.write({"state": "draft"})
-        return
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_state_done(self):
@@ -338,7 +333,7 @@ class L10nFrDas2(models.Model):
             )
             note += f"<li>{note_text}</li>"
         res = False
-        amount_int = int(round(amount))
+        amount_int = round(amount)
         if note and amount_int > 0:
             field_name = f"{partner.fr_das2_type}_amount"
             res = {
@@ -827,7 +822,7 @@ class L10nFrDas2(models.Model):
                 "name": filename,
                 "res_id": self.id,
                 "res_model": self._name,
-                "datas": base64.encodebytes(file_bytes_result),
+                "raw": BinaryBytes(file_bytes_result, filename=filename),
             }
         )
         return attach
@@ -978,9 +973,11 @@ class L10nFrDas2Line(models.Model):
             for field_name in AMOUNT_FIELDS:
                 total_amount += line[field_name]
             to_declare = False
-            if line.parent_id:
-                if total_amount >= line.parent_id.partner_declare_threshold:
-                    to_declare = True
+            if (
+                line.parent_id
+                and total_amount >= line.parent_id.partner_declare_threshold
+            ):
+                to_declare = True
             line.to_declare = to_declare
             line.total_amount = total_amount
 

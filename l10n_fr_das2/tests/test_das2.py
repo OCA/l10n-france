@@ -20,7 +20,7 @@ class TestFrDas2(TransactionCase):
                 "city": "Villeurbanne",
                 "country_id": cls.env.ref("base.fr").id,
                 "currency_id": cls.env.ref("base.EUR").id,
-                "company_registry": "79237773100023",
+                "l10n_fr_siret": "79237773100023",
                 "ape": "6202Z",
             }
         )
@@ -36,7 +36,7 @@ class TestFrDas2(TransactionCase):
                 "email": "experts@comptables.example.com",
                 "fr_das2_type": "fee",
                 "fr_das2_job": "Expert comptable",
-                "company_registry": "55555555600011",
+                "l10n_fr_siret": "55555555600011",
             }
         )
         cls.partner2 = cls.env["res.partner"].create(
@@ -50,7 +50,7 @@ class TestFrDas2(TransactionCase):
                 "email": "avocat@example.com",
                 "fr_das2_type": "fee",
                 "fr_das2_job": "Avocat",
-                "company_registry": "66666666400014",
+                "l10n_fr_siret": "66666666400014",
             }
         )
 
