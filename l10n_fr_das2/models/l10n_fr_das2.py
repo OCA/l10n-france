@@ -2,6 +2,7 @@
 # @author: Alexis de Lattre <alexis.delattre@akretion.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+import configparser
 import logging
 
 from markupsafe import Markup
@@ -209,11 +210,19 @@ class L10nFrDas2(models.Model):
         for rec in self:
             rec.display_name = f"DAS2 {rec.year}"
 
+    def _get_running_env(self):
+        config_file = tools.config.get("config")
+        if not config_file:
+            return None
+        parser = configparser.ConfigParser()
+        parser.read(config_file)
+        return parser.get("server_environment", "running_env", fallback=None)
+
     def done(self):
         self.ensure_one()
         vals = {"state": "done"}
         if self.line_ids:
-            running_env = tools.config.get("running_env")
+            running_env = self._get_running_env()
             if running_env in ("test", "dev"):
                 encryption = "test"
             else:

@@ -430,8 +430,9 @@ must be set on his related partner form (name, email and phone number
 are used in the DAS2 declaration file).</p>
 <p>If you want to encrypt the declaration file with the DGFiP’s <strong>test</strong>
 PGP key, ensure that your Odoo server configuration file has the
-following parameter:</p>
+following section:</p>
 <pre class="literal-block">
+[server_environment]
 running_env = test
 </pre>
 <p>Otherwise, Odoo will use DGFiP’s <strong>production</strong> PGP key.</p>

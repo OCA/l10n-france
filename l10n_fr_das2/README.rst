@@ -85,10 +85,11 @@ are used in the DAS2 declaration file).
 
 If you want to encrypt the declaration file with the DGFiP's **test**
 PGP key, ensure that your Odoo server configuration file has the
-following parameter:
+following section:
 
 ::
 
+   [server_environment]
    running_env = test
 
 Otherwise, Odoo will use DGFiP's **production** PGP key.
