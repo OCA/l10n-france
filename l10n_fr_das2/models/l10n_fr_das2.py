@@ -682,8 +682,8 @@ class L10nFrDas2(models.Model):
             + "0" * 12 * 2
             + "0" * 6
             + " " * 48
-            + "0" * 12
-            + " " * 74
+            + "0" * 12 * 2
+            + " " * 62
             + contact_name
             + contact_phone
             + contact_email
@@ -702,15 +702,16 @@ class L10nFrDas2(models.Model):
             + "00001"
             + "0" * 6
             + lines_number
-            + " " * 36
+            + "0" * 6
+            + " " * 30
             + "0" * 12 * 9
             + "".join(total_fields_list)
             + " " * 12
             + "0" * 12 * 2
             + "0" * 6
             + " " * 48
-            + "0" * 12
-            + " " * 253
+            + "0" * 12 * 2
+            + " " * 241
         )
         for fline in flines:
             if len(fline) != 672:
