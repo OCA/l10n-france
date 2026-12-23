@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_l10n_fr_das2,Full access to l10n.fr.das2 to accountant,l10n.fr.das2,account.group_account_user,crud,
+access_l10n_fr_das2_read,Read access to l10n.fr.das2 to auditor,l10n.fr.das2,account.group_account_readonly,r,
+access_l10n_fr_das2_multicompany,Multi-company rule on l10n.fr.das2,l10n.fr.das2,,crud,"[('company_id', 'in', company_ids)]"
+access_l10n_fr_das2_line,Full access to l10n.fr.das2.line to accoutant,l10n.fr.das2.line,account.group_account_user,crud,
+access_l10n_fr_das2_line_read,Read access to l10n.fr.das2.line to auditor,l10n.fr.das2.line,account.group_account_readonly,r,
+access_l10n_fr_das2_line_multicompany,Multi-company rule on l10n.fr.das2.line,l10n.fr.das2.line,,crud,"[('company_id', 'in', company_ids)]"

@@ -1,7 +1,7 @@
 
 [![Support the OCA](https://odoo-community.org/readme-banner-image)](https://odoo-community.org/get-involved?utm_source=repo-readme)
 
-# l10n-france
+# French localization
 [![Runboat](https://img.shields.io/badge/runboat-Try%20me-875A7B.png)](https://runboat.odoo-community.org/builds?repo=OCA/l10n-france&target_branch=20.0)
 [![Pre-commit Status](https://github.com/OCA/l10n-france/actions/workflows/pre-commit.yml/badge.svg?branch=20.0)](https://github.com/OCA/l10n-france/actions/workflows/pre-commit.yml?query=branch%3A20.0)
 [![Build Status](https://github.com/OCA/l10n-france/actions/workflows/test.yml/badge.svg?branch=20.0)](https://github.com/OCA/l10n-france/actions/workflows/test.yml?query=branch%3A20.0)
@@ -10,7 +10,7 @@
 
 <!-- /!\ do not modify above this line -->
 
-l10n-france
+Odoo modules for France
 
 <!-- /!\ do not modify below this line -->
 
