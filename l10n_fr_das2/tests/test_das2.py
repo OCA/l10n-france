@@ -60,7 +60,7 @@ class TestFrDas2(SavepointCase):
     def test_das2(self):
         decl = self.env["l10n.fr.das2"].create(
             {
-                "year": 2023,
+                "year": 2026,
                 "company_id": self.company.id,
                 "payment_journal_ids": [],
             }
